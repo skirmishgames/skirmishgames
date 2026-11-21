@@ -18,8 +18,10 @@ Each app lives in its own repo and its own subdomain.
 | Achtung Panzer! | Achtung-Panzer | achtungpanzer.skirmishgames.app |
 | Black Powder Red Earth | bpre-force-builder | bpre.skirmishgames.app |
 | Heroes System Tactical Scale | HSTS | hsts.skirmishgames.app |
+| NearPresent | NearPresent | nearpresent.skirmishgames.app |
 | Pulp Alley | Pulp-Alley | pulpalley.skirmishgames.app |
 | Rogue Warriors | Rogue-Warriors | roguewarriors.skirmishgames.app |
+| Under Our Sun | Under-Our-Sun | underoursun.skirmishgames.app |
 
 Keep the cards in alphabetical order. The "Tools made by other people" section at the bottom of `index.html` links to tools hosted elsewhere (Arsenal, Star Wars Imperial Assault, Star Wars Legion).
 

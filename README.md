@@ -17,6 +17,7 @@ Each app lives in its own repo and its own subdomain.
 | 7TV Casting Office | 7TV-Casting-Office | 7tv.skirmishgames.app |
 | Achtung Panzer! | Achtung-Panzer | achtungpanzer.skirmishgames.app |
 | Black Powder Red Earth | bpre-force-builder | bpre.skirmishgames.app |
+| Earth Under Siege | Earth-Under-Siege | eus.skirmishgames.app |
 | Heroes System Tactical Scale | HSTS | hsts.skirmishgames.app |
 | NearPresent | NearPresent | nearpresent.skirmishgames.app |
 | Pulp Alley | Pulp-Alley | pulpalley.skirmishgames.app |

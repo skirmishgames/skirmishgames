@@ -33,10 +33,10 @@ Each app lives in its own repo and its own subdomain.
 | Under Our Sun | Under-Our-Sun | underoursun.skirmishgames.app |
 | World of Tanks Miniatures Game | world-of-tanks-miniatures-game | wot.skirmishgames.app |
 
-Cards sit in two groups, Miniature wargames and Board games, alphabetical within each group. Each card has a `data-tags` attribute (`builder`, `cards`, `missions`, `rules`) that drives the filter chips; the search box matches any text on the card. Update the game count in the intro and the meta description when adding or removing a card. The "Tools made by other people" section at the bottom of `index.html` links to tools hosted elsewhere (Arsenal, Star Wars Imperial Assault, Star Wars Legion).
+Cards sit in two groups, Miniature wargames and Board games, alphabetical within each group. Each card has a `data-tags` attribute (`builder`, `cards`, `missions`, `rules`) that drives the filter chips; the search box matches any text on the card. The "Tools made by other people" section at the bottom of `index.html` links to tools hosted elsewhere (Arsenal, Star Wars Imperial Assault, Star Wars Legion).
 
 ## Adding an app
 
 1. In the app repo, open Settings, then Pages, and set the custom domain to the new subdomain.
 2. At the DNS provider, add a CNAME record for the subdomain pointing to `skirmishgames.github.io`.
-3. Add a card to `index.html` in the right group, with its `data-tags`, and update the game count.
+3. Add a card to `index.html` in the right group, with its `data-tags`.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skirmish Games Web Apps</title>
-<meta name="description" content="Free, fan-made web apps for skirmish tabletop games: team builders, roster tools and printable cards.">
+<meta name="description" content="Free, fan-made web tools for 19 tabletop games: force builders, printable cards, rules lookups, and workshops for writing your own missions, cases and adventures.">
 <style>
   :root {
     --bg: #f6f4ef;
@@ -14,6 +14,9 @@
     --line: #dcd8cd;
     --accent: #9a3b1f;
     --accent-text: #ffffff;
+    --chip: #ece8de;
+    --mini: #6b7a3a;
+    --board: #2f5d7c;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -24,6 +27,9 @@
       --line: #34332e;
       --accent: #e0805a;
       --accent-text: #151513;
+      --chip: #2a2a26;
+      --mini: #a5b86a;
+      --board: #7fb0d4;
     }
   }
   * { box-sizing: border-box; }
@@ -33,37 +39,82 @@
     color: var(--text);
     font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
-  header { padding: 56px 0 28px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 48px 0 20px; }
   h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
-  header p { margin: 0 0 12px; max-width: 64ch; color: var(--muted); font-size: 1.1rem; }
-  header p:last-child { margin-bottom: 0; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); padding: 12px 0 40px; }
+  .lede { margin: 0 0 12px; max-width: 68ch; font-size: 1.15rem; }
+  header p.about { margin: 0; max-width: 68ch; color: var(--muted); }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .toolbar input[type=search] {
+    flex: 1 1 220px; min-width: 0;
+    font: inherit; color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .toolbar input[type=search]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font: inherit; font-size: 0.9rem; font-weight: 600;
+    color: var(--text); background: var(--chip);
+    border: 1px solid transparent; border-radius: 999px;
+    padding: 6px 12px; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .chip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .count { color: var(--muted); font-size: 0.9rem; margin-left: auto; }
+  @media (max-width: 640px) {
+    .toolbar { gap: 8px; padding: 10px 0; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+    .chip { white-space: nowrap; }
+    .count { display: none; }
+  }
+
+  .group { padding-top: 28px; }
+  .group h2 { font-size: 1.35rem; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .group h2::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--dot); }
+  .group > p { margin: 0 0 12px; color: var(--muted); }
+  .group.mini { --dot: var(--mini); }
+  .group.board { --dot: var(--board); }
+  .group[hidden] { display: none; }
+
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   .card {
     display: flex; flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--line);
+    border-top: 4px solid var(--dot);
     border-radius: 10px;
-    padding: 20px;
+    padding: 16px;
   }
-  .card h2 { font-size: 1.25rem; margin: 0 0 6px; }
-  .card p { margin: 0 0 18px; color: var(--muted); flex: 1; }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .card a.btn {
-    background: var(--accent);
-    color: var(--accent-text);
-    border: 2px solid var(--accent);
-    text-decoration: none;
-    font-weight: 600;
-    padding: 7px 16px;
-    border-radius: 6px;
+  .card[hidden] { display: none; }
+  .card h3 { font-size: 1.1rem; line-height: 1.25; margin: 0; }
+  .card .tool { margin: 2px 0 8px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .card p.desc { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .tags li { font-size: 0.75rem; font-weight: 600; background: var(--chip); border-radius: 4px; padding: 2px 7px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  a.btn {
+    background: var(--accent); color: var(--accent-text);
+    text-decoration: none; font-weight: 600;
+    padding: 6px 14px; border-radius: 6px;
   }
-  .card a.btn.secondary { background: transparent; color: var(--text); border-color: var(--line); }
-  .card a.btn:hover, .card a.btn:focus-visible { filter: brightness(1.1); outline: 2px solid var(--text); outline-offset: 2px; }
-  .card a.btn.secondary:hover, .card a.btn.secondary:focus-visible { border-color: var(--text); filter: none; }
-  .others { border-top: 1px solid var(--line); padding-top: 36px; }
-  .others h2.section-title { font-size: 1.6rem; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
-  .others .note { margin: 0; max-width: 64ch; color: var(--muted); }
+  a.btn:hover, a.btn:focus-visible { filter: brightness(1.1); outline: 2px solid var(--text); outline-offset: 2px; }
+  a.info { color: var(--muted); font-size: 0.9rem; }
+  a.info:hover { color: var(--text); }
+  .empty { padding: 32px 0; color: var(--muted); }
+
+  .others { border-top: 1px solid var(--line); margin-top: 40px; padding: 28px 0 36px; }
+  .others h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  .others > p { margin: 0 0 12px; max-width: 68ch; color: var(--muted); }
+  .others .card { border-top-width: 1px; }
   footer { border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--muted); font-size: 0.9rem; }
   footer p { margin: 0 0 8px; max-width: 70ch; }
   footer a { color: inherit; }
@@ -73,149 +124,208 @@
 <div class="wrap">
   <header>
     <h1>Skirmish Games Web Apps</h1>
-    <p>Free web tools for skirmish tabletop games. Build a team, keep a roster, print the cards.</p>
-    <p>Tabletop gaming is one of my hobbies, and I'm a fan of skirmish and indie games. Most of these games don't have the resources to offer printed cards or list builders, so this site is a fan project for the community, built to make the games easier and more enjoyable to play.</p>
+    <p class="lede">Free, fan-made web tools for 19 tabletop games. Build a force, print cards, look up a rule mid-game, or write your own missions, cases and adventures and share them with other players.</p>
+    <p class="about">Tabletop gaming is my hobby. Many of the games I play are small indie titles, or big boxes whose publishers have moved on, and few of them have list builders or printable cards. This site started as a card maker for one skirmish game and has grown one game at a time. Every tool is free, works on a phone at the table and needs no account. Several have a fan library: send in your missions, cases or adventures and I'll add them.</p>
   </header>
 
-  <main>
-    <div class="grid">
-      <section class="card">
-        <h2>6: Siege - The Board Game</h2>
-        <p>Field guide for every operator and map, with mission setups, a phone game timer, the Living FAQ, a match randomiser and printable draw cards.</p>
-        <div class="actions">
-          <a class="btn" href="https://6siege.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://boardgamegeek.com/boardgame/338067/6-siege-the-board-game" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>7TV Casting Office</h2>
-        <p>Design 7TV 2nd Edition profile cards and cast your crew for Core and 80s genre play.</p>
-        <div class="actions">
-          <a class="btn" href="https://7tv.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://crooked-dice.co.uk/pages/7tv" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Achtung Panzer!</h2>
-        <p>Build a platoon, look up missions and rules, track a campaign and print your platoon sheet.</p>
-        <div class="actions">
-          <a class="btn" href="https://achtungpanzer.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://us.warlordgames.com/collections/achtung-panzer" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Black Powder Red Earth</h2>
-        <p>Force builder for Black Powder Red Earth (BPRE).</p>
-        <div class="actions">
-          <a class="btn" href="https://bpre.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://www.blackpowderredearth.com/games.php" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Company of Heroes</h2>
-        <p>Field manual for the board game: rules lookup, turn guide, faction guides, commander boards, maps and the player aid.</p>
-        <div class="actions">
-          <a class="btn" href="https://coh.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://badcrowgames.com/company-of-heroes/" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Earth Under Siege</h2>
-        <p>Rules lookup with the FAQ, an index of the official missions, and a maker for your own missions and campaigns.</p>
-        <div class="actions">
-          <a class="btn" href="https://eus.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://www.aresgames.eu/games/earth-under-siege/earth-under-siege-flashpoint" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Heroes System Tactical Scale</h2>
-        <p>Army builder and archive for Heroes of Normandie. Pick a country and build an army by points from the tile art.</p>
-        <div class="actions">
-          <a class="btn" href="https://hsts.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://boardgamegeek.com/boardgame/319264/heroes-of-normandie-big-red-one-edition" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>NearPresent</h2>
-        <p>Force builder for NearPresent, with starter forces, a quick reference and a rules index.</p>
-        <div class="actions">
-          <a class="btn" href="https://nearpresent.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://www.near-present.com/28mm.html" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Pulp Alley</h2>
-        <p>Card and roster tools for Pulp Alley.</p>
-        <div class="actions">
-          <a class="btn" href="https://pulpalley.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://www.pulpalley.com" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Rogue Warriors</h2>
-        <p>Team builder and printable card system for Rogue Warriors. Pick a team, print the cards once and mix loadouts.</p>
-        <div class="actions">
-          <a class="btn" href="https://roguewarriors.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://tabletopskirmishgames.com/collections/rogue-warriors" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Total War: ROME - The Board Game</h2>
-        <p>Line of Battle, a playtest fan rulebook with faster battles. Includes picture examples, a troop finder and a printable PDF.</p>
-        <div class="actions">
-          <a class="btn" href="https://rtw.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://boardgamegeek.com/boardgame/344332/total-war-rome-the-board-game" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Under Our Sun</h2>
-        <p>Mission maker for Under Our Sun. Write and print mission cards, read new stories and print a survivor log.</p>
-        <div class="actions">
-          <a class="btn" href="https://underoursun.skirmishgames.app/">Open the tool</a>
-          <a class="btn secondary" href="https://tabletopper.games/under-our-sun/" target="_blank" rel="noopener">Game Info</a>
-        </div>
-      </section>
+  <div class="toolbar" role="search">
+    <input type="search" id="q" placeholder="Search games and tools" aria-label="Search games and tools">
+    <div class="chips" role="group" aria-label="Filter by what the tool does">
+      <button class="chip" type="button" data-tag="" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-tag="builder" aria-pressed="false">Force builders</button>
+      <button class="chip" type="button" data-tag="cards" aria-pressed="false">Cards</button>
+      <button class="chip" type="button" data-tag="missions" aria-pressed="false">Missions and stories</button>
+      <button class="chip" type="button" data-tag="rules" aria-pressed="false">Rules and reference</button>
     </div>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <main>
+    <section class="group mini" aria-labelledby="g-mini">
+      <h2 id="g-mini">Miniature wargames</h2>
+      <p>Skirmish and platoon games played with your own miniatures.</p>
+      <div class="grid">
+        <article class="card" data-tags="cards missions">
+          <h3>7TV</h3>
+          <p class="tool">7TV Casting Office</p>
+          <p class="desc">Design 2nd Edition profile cards for Stars, Co-Stars, Extras and vehicles in Core or 80s genres, and play ready-made episodes.</p>
+          <ul class="tags"><li>Cards</li><li>Episodes</li></ul>
+          <div class="actions"><a class="btn" href="https://7tv.skirmishgames.app/">Open</a><a class="info" href="https://crooked-dice.co.uk/pages/7tv" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder rules missions">
+          <h3>Achtung Panzer!</h3>
+          <p class="tool">Tank Platoon Toolkit</p>
+          <p class="desc">Build a platoon, look up missions and rules, track a campaign and print your platoon sheet.</p>
+          <ul class="tags"><li>Builder</li><li>Rules</li><li>Campaign</li></ul>
+          <div class="actions"><a class="btn" href="https://achtungpanzer.skirmishgames.app/">Open</a><a class="info" href="https://us.warlordgames.com/collections/achtung-panzer" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder cards">
+          <h3>Black Powder Red Earth</h3>
+          <p class="tool">BPRE Force Builder</p>
+          <p class="desc">Pick a game type and CP limit, choose a faction, build your kill team and select Intervention and Fires cards.</p>
+          <ul class="tags"><li>Builder</li><li>Cards</li></ul>
+          <div class="actions"><a class="btn" href="https://bpre.skirmishgames.app/">Open</a><a class="info" href="https://www.blackpowderredearth.com/games.php" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder cards rules">
+          <h3>Breacher</h3>
+          <p class="tool">Breacher and OPFOR Builder</p>
+          <p class="desc">Build your Breachers, muster the OPFOR against them, look up the rules and design printable cards.</p>
+          <ul class="tags"><li>Builder</li><li>Cards</li><li>Rules</li></ul>
+          <div class="actions"><a class="btn" href="https://breacher.skirmishgames.app/">Open</a><a class="info" href="https://blacksitestudio.com/pages/breacher-about" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder rules">
+          <h3>NearPresent</h3>
+          <p class="tool">NearPresent Force Builder</p>
+          <p class="desc">Pick a contract, build your team and CCT load-outs, and select Intervention cards, Munitions and Emplacements. Includes starter forces and a rules index.</p>
+          <ul class="tags"><li>Builder</li><li>Rules</li></ul>
+          <div class="actions"><a class="btn" href="https://nearpresent.skirmishgames.app/">Open</a><a class="info" href="https://www.near-present.com/28mm.html" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder cards missions rules">
+          <h3>Pulp Alley</h3>
+          <p class="tool">Pulp Alley Workshop</p>
+          <p class="desc">Character, Adventure and vehicle cards, league rosters, a scenario generator, fan scenarios and a rules index for 2nd Edition.</p>
+          <ul class="tags"><li>Cards</li><li>Roster</li><li>Scenarios</li><li>Rules</li></ul>
+          <div class="actions"><a class="btn" href="https://pulpalley.skirmishgames.app/">Open</a><a class="info" href="https://www.pulpalley.com" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder cards missions rules">
+          <h3>Rogue Warriors</h3>
+          <p class="tool">Team builder and card system</p>
+          <p class="desc">Print the modular operator, weapon and gear cards once and mix loadouts. Mission and campaign builders, fan missions and a rules index.</p>
+          <ul class="tags"><li>Builder</li><li>Cards</li><li>Missions</li><li>Campaign</li></ul>
+          <div class="actions"><a class="btn" href="https://roguewarriors.skirmishgames.app/">Open</a><a class="info" href="https://tabletopskirmishgames.com/collections/rogue-warriors" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder cards rules missions">
+          <h3>World of Tanks Miniatures Game</h3>
+          <p class="tool">Platoon builder and reference</p>
+          <p class="desc">Build a platoon by points from the waves you own, browse the cards, look up rules and play official or fan-made scenarios.</p>
+          <ul class="tags"><li>Builder</li><li>Cards</li><li>Rules</li><li>Scenarios</li></ul>
+          <div class="actions"><a class="btn" href="https://wot.skirmishgames.app/">Open</a><a class="info" href="https://www.gf9games.com/worldoftanks/" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group board" aria-labelledby="g-board">
+      <h2 id="g-board">Board games</h2>
+      <p>Boxed games with their own boards, tiles and cards.</p>
+      <div class="grid">
+        <article class="card" data-tags="rules missions cards">
+          <h3>6: Siege - The Board Game</h3>
+          <p class="tool">6: Siege field guide</p>
+          <p class="desc">Every operator and map with play tips, mission setups, a solo AI, a phone game timer, the FAQ and printable draw cards.</p>
+          <ul class="tags"><li>Rules</li><li>Missions</li><li>Cards</li></ul>
+          <div class="actions"><a class="btn" href="https://6siege.skirmishgames.app/">Open</a><a class="info" href="https://boardgamegeek.com/boardgame/338067/6-siege-the-board-game" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="rules">
+          <h3>Company of Heroes</h3>
+          <p class="tool">Field manual</p>
+          <p class="desc">Rules lookup, turn guide, faction guides, commander boards, maps, a strategy guide and the player aid.</p>
+          <ul class="tags"><li>Rules</li><li>Strategy</li></ul>
+          <div class="actions"><a class="btn" href="https://coh.skirmishgames.app/">Open</a><a class="info" href="https://badcrowgames.com/company-of-heroes/" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="missions">
+          <h3>Detective: City of Angels</h3>
+          <p class="tool">Case Builder</p>
+          <p class="desc">Write, lay out and print your own cases with the official Case Design Kit, then play cases on your phone with or without a human Chisel.</p>
+          <ul class="tags"><li>Cases</li><li>Print</li></ul>
+          <div class="actions"><a class="btn" href="https://detective.skirmishgames.app/">Open</a><a class="info" href="https://vanrydergames.com/dcoa" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="rules missions">
+          <h3>Earth Under Siege</h3>
+          <p class="tool">Earth Under Siege Workshop</p>
+          <p class="desc">Rules lookup with the FAQ, operative and enemy guides, an index of the official missions, and a maker for your own missions and campaigns.</p>
+          <ul class="tags"><li>Rules</li><li>Missions</li><li>Campaign</li></ul>
+          <div class="actions"><a class="btn" href="https://eus.skirmishgames.app/">Open</a><a class="info" href="https://www.aresgames.eu/games/earth-under-siege/earth-under-siege-flashpoint" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="cards missions rules">
+          <h3>Fortune and Glory</h3>
+          <p class="tool">Adventure workshop</p>
+          <p class="desc">Design adventures, dangers, cliffhangers, heroes and villains on cards that match the official ones. Fan-made adventures, a setup guide and quick reference.</p>
+          <ul class="tags"><li>Cards</li><li>Adventures</li><li>Rules</li></ul>
+          <div class="actions"><a class="btn" href="https://fang.skirmishgames.app/">Open</a><a class="info" href="https://flyingfrogproductions.mybigcommerce.com/fortune-and-glory/" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="builder rules missions cards">
+          <h3>Heroes of Normandie</h3>
+          <p class="tool">Heroes System Tactical Scale</p>
+          <p class="desc">A community archive: rules, scenarios, every unit and card, and maps, plus an army builder that uses the tile art.</p>
+          <ul class="tags"><li>Archive</li><li>Builder</li><li>Scenarios</li></ul>
+          <div class="actions"><a class="btn" href="https://hsts.skirmishgames.app/">Open</a><a class="info" href="https://boardgamegeek.com/boardgame/319264/heroes-of-normandie-big-red-one-edition" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="missions">
+          <h3>SAS: Rogue Regiment</h3>
+          <p class="tool">Mission designer and index</p>
+          <p class="desc">Build mission maps from the game's tiles, place units and objectives and print mission sheets. Official missions, fan ops and the FAQ.</p>
+          <ul class="tags"><li>Missions</li><li>Maps</li></ul>
+          <div class="actions"><a class="btn" href="https://sas.skirmishgames.app/">Open</a><a class="info" href="https://www.wordforgegames.com/sas-rogue-regiment" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="cards missions">
+          <h3>Star Wars: Imperial Assault</h3>
+          <p class="tool">Imperial Assault Toolkit</p>
+          <p class="desc">Print IACP cards, make your own, build missions and campaigns, and look up campaign maps and skirmish layouts.</p>
+          <ul class="tags"><li>Cards</li><li>Missions</li><li>Maps</li></ul>
+          <div class="actions"><a class="btn" href="https://swia.skirmishgames.app/">Open</a><a class="info" href="https://boardgamegeek.com/boardgame/164153/star-wars-imperial-assault" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="rules">
+          <h3>Star Wars: Rebellion</h3>
+          <p class="tool">Star Wars Rebellion War Room</p>
+          <p class="desc">Rules lookup, an interactive setup guide, a map tracker, an Imperial search helper and a strategy guide, with or without Rise of the Empire.</p>
+          <ul class="tags"><li>Rules</li><li>Setup</li><li>Tracker</li></ul>
+          <div class="actions"><a class="btn" href="https://swr.skirmishgames.app/">Open</a><a class="info" href="https://www.fantasyflightgames.com/en/products/star-wars-rebellion/" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="rules">
+          <h3>Total War: ROME - The Board Game</h3>
+          <p class="tool">Line of Battle</p>
+          <p class="desc">A fan rulebook with faster battles, picture examples, a quick reference, a troop finder and a printable PDF. In playtest.</p>
+          <ul class="tags"><li>Rules</li><li>Playtest</li></ul>
+          <div class="actions"><a class="btn" href="https://rtw.skirmishgames.app/">Open</a><a class="info" href="https://boardgamegeek.com/boardgame/344332/total-war-rome-the-board-game" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+
+        <article class="card" data-tags="missions">
+          <h3>Under Our Sun</h3>
+          <p class="tool">Mission maker</p>
+          <p class="desc">Write and print mission cards, read fan stories, and print a survivor log and crafting reference.</p>
+          <ul class="tags"><li>Missions</li><li>Stories</li></ul>
+          <div class="actions"><a class="btn" href="https://underoursun.skirmishgames.app/">Open</a><a class="info" href="https://tabletopper.games/under-our-sun/" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+      </div>
+    </section>
+
+    <p class="empty" id="empty" hidden>No tools match. Try another word or clear the filter.</p>
 
     <section class="others" aria-labelledby="others-title">
-      <h2 class="section-title" id="others-title">Tools made by other people</h2>
-      <p class="note">Good tools built by other people in the community. I did not make them and I do not maintain them. They open on their own sites.</p>
+      <h2 id="others-title">Tools made by other people</h2>
+      <p>Good tools built by others in the community. I did not make them and I do not maintain them. They open on their own sites.</p>
       <div class="grid">
-        <section class="card">
-          <h2>Arsenal</h2>
-          <p>Arsenal Ops Assistant, a list builder and keyword reference for Arsenal.</p>
-          <div class="actions">
-            <a class="btn" href="https://aoa.bitdeathlabs.com/" target="_blank" rel="noopener">Open the tool</a>
-            <a class="btn secondary" href="https://www.electi-studio.com/blastervol07" target="_blank" rel="noopener">Game Info</a>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Star Wars Imperial Assault</h2>
-          <p>Tabletop Admiral's list builder for Imperial Assault.</p>
-          <div class="actions">
-            <a class="btn" href="https://classic.tabletopadmiral.com/imperialassault/" target="_blank" rel="noopener">Open the tool</a>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Star Wars Legion</h2>
-          <p>Tabletop Admiral's army builder for Star Wars Legion.</p>
-          <div class="actions">
-            <a class="btn" href="https://tabletopadmiral.com" target="_blank" rel="noopener">Open the tool</a>
-          </div>
-        </section>
+        <article class="card">
+          <h3>Arsenal</h3>
+          <p class="desc">Arsenal Ops Assistant, a list builder and keyword reference.</p>
+          <div class="actions"><a class="btn" href="https://aoa.bitdeathlabs.com/" target="_blank" rel="noopener">Open</a><a class="info" href="https://www.electi-studio.com/blastervol07" target="_blank" rel="noopener">Game info</a></div>
+        </article>
+        <article class="card">
+          <h3>Star Wars: Imperial Assault</h3>
+          <p class="desc">Tabletop Admiral's skirmish list builder.</p>
+          <div class="actions"><a class="btn" href="https://classic.tabletopadmiral.com/imperialassault/" target="_blank" rel="noopener">Open</a></div>
+        </article>
+        <article class="card">
+          <h3>Star Wars: Legion</h3>
+          <p class="desc">Tabletop Admiral's army builder.</p>
+          <div class="actions"><a class="btn" href="https://tabletopadmiral.com" target="_blank" rel="noopener">Open</a></div>
+        </article>
       </div>
     </section>
   </main>
@@ -225,5 +335,42 @@
     <p>Built by Ivan Staroversky. Questions, bug reports or ideas: <a href="mailto:skirmishgames.app@gmail.com">skirmishgames.app@gmail.com</a>. Source code on <a href="https://github.com/skirmishgames" target="_blank" rel="noopener">GitHub</a>.</p>
   </footer>
 </div>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var chips = document.querySelectorAll('.chip');
+  var cards = document.querySelectorAll('main .group .card');
+  var groups = document.querySelectorAll('main .group');
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var tag = '';
+
+  function apply() {
+    var term = q.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var okTag = !tag || (' ' + c.dataset.tags + ' ').indexOf(' ' + tag + ' ') > -1;
+      var okText = !term || c.textContent.toLowerCase().indexOf(term) > -1;
+      c.hidden = !(okTag && okText);
+      if (!c.hidden) shown++;
+    });
+    groups.forEach(function (g) {
+      g.hidden = !g.querySelector('.card:not([hidden])');
+    });
+    empty.hidden = shown > 0;
+    count.textContent = shown === cards.length ? cards.length + ' games' : shown + ' of ' + cards.length;
+  }
+
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tag = b.dataset.tag;
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      apply();
+    });
+  });
+  q.addEventListener('input', apply);
+  apply();
+})();
+</script>
 </body>
 </html>
